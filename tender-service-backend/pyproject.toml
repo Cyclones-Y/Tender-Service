@@ -33,6 +33,7 @@ dependencies = [
     "uvicorn[standard]>=0.18.0",
     "beautifulsoup4>=4.14.3",
     "lxml>=6.0.2",
+    "ipython>=9.10.0",
 ]
 
 [dependency-groups]

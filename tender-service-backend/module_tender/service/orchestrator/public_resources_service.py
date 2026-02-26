@@ -226,8 +226,8 @@ async def test_fetch_tender_data() -> None:
     async with AsyncSessionLocal() as db:
         print("Fetching Tender Data...")
         result = await PublicResourcesService.fetch_all(
-            start_date="2026-01-01",
-            end_date="2026-01-15",
+            start_date="2026-01-08",
+            end_date="2026-01-23",
             db=db,
             page=1,
             size=200,
