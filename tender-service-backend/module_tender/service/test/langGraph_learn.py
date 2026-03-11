@@ -1,13 +1,19 @@
 # Step 1: Define tools and model
 
-from langchain.tools import tool
+import operator
+import os
+from typing import Annotated, Literal, TypedDict
+
+from IPython.display import Image, display
 from langchain.chat_models import init_chat_model
-from openai import api_key
+from langchain.messages import AnyMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain.tools import tool
+from langgraph.graph import END, START, StateGraph
 
 model = init_chat_model(
     model_provider="deepseek",
     model="deepseek-chat",
-    api_key="sk-2d9fa7d4529d48cbbbde60a6d366b6bc",
+    api_key=os.getenv("DEEPSEEK_API_KEY"),
 )
 
 
@@ -52,21 +58,15 @@ model_with_tools = model.bind_tools(tools)
 
 # Step 2: Define state
 
-from langchain.messages import AnyMessage
-from typing_extensions import TypedDict, Annotated
-import operator
-
-
 class MessagesState(TypedDict):
     messages: Annotated[list[AnyMessage], operator.add]
     llm_calls: int
 
 
 # Step 3: Define model node
-from langchain.messages import SystemMessage
 
 
-def llm_call(state: dict):
+def llm_call(state: dict) -> dict:
     """LLM decides whether to call a tool or not"""
 
     return {
@@ -86,10 +86,7 @@ def llm_call(state: dict):
 
 # Step 4: Define tool node
 
-from langchain.messages import ToolMessage
-
-
-def tool_node(state: dict):
+def tool_node(state: dict) -> dict:
     """Performs the tool call"""
 
     result = []
@@ -101,10 +98,6 @@ def tool_node(state: dict):
 
 
 # Step 5: Define logic to determine whether to end
-
-from typing import Literal
-from langgraph.graph import StateGraph, START, END
-
 
 # Conditional edge function to route to the tool node or end based upon whether the LLM made a tool call
 def should_continue(state: MessagesState) -> Literal["tool_node", END]:
@@ -142,14 +135,10 @@ agent_builder.add_edge("tool_node", "llm_call")
 # Compile the agent
 agent = agent_builder.compile()
 
-from IPython.display import Image, display
-
 # Show the agent
 display(Image(agent.get_graph(xray=True).draw_mermaid_png()))
 
 # Invoke
-from langchain.messages import HumanMessage
-
 messages = [HumanMessage(content="十万除以三等于多少")]
 messages = agent.invoke({"messages": messages})
 for m in messages["messages"]:
